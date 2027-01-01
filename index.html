@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بدايتنا — أخوي نذير</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#070506; --gold:#e6c68a; --card:rgba(26,16,18,.74); --border:rgba(230,198,138,.24); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:#f6efe9; font-family:'Cairo',sans-serif; overflow-x:hidden; min-height:100dvh; touch-action:manipulation; }
+    .sky-bg { position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 24%,rgba(196,146,98,.22),transparent 46%),radial-gradient(ellipse at 25% 70%,rgba(122,54,68,.22),transparent 52%),radial-gradient(circle at 50% 50%,#140d0f 0%,#070506 78%); pointer-events:none; }
+    .galaxy-swirl { position:fixed; inset:-12%; z-index:1; opacity:.42; background:conic-gradient(from 180deg at 50% 45%,transparent 0deg,rgba(230,198,138,.16) 75deg,transparent 175deg,rgba(185,108,118,.14) 260deg,transparent 360deg); filter:blur(36px); transform:rotate(-18deg) scale(1.25); pointer-events:none; }
+    canvas#fxCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+    .lock-screen { position:relative; z-index:10; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 20px 40px; }
+    .lock-screen.hidden { display:none; }
+    .lock-title { font-family:'Aref Ruqaa',serif; font-size:clamp(2rem,7vw,2.7rem); margin:0 0 4px; font-weight:700; }
+    .lock-sub { font-size:.95rem; color:rgba(246,239,233,.72); margin:0 0 28px; }
+    .pin-slots { display:flex; gap:10px; margin-bottom:34px; direction:ltr; }
+    .pin-slot { width:24px; height:28px; border-bottom:2px solid rgba(230,198,138,.35); display:flex; align-items:center; justify-content:center; }
+    .pin-slot.filled { border-bottom-color:var(--gold); }
+    .pin-slot.filled::after { content:""; width:8px; height:8px; border-radius:50%; background:var(--gold); }
+    .keypad { display:grid; grid-template-columns:repeat(3,74px); gap:16px 22px; direction:ltr; }
+    .key-btn { width:74px; height:74px; border-radius:50%; border:1px solid rgba(230,198,138,.16); background:rgba(29,17,20,.66); color:#f7f0ea; font-size:1.65rem; font-weight:600; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; }
+    .key-btn.pressed { transform:scale(.92); background:rgba(230,198,138,.22); border-color:var(--gold); }
+    .key-empty { pointer-events:none; }
+    .shake { animation:shakeX .32s ease; }
+    @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-9px)} 50%{transform:translateX(9px)} 75%{transform:translateX(-6px)} }
+    .story { position:relative; z-index:10; display:none; flex-direction:column; align-items:center; padding-bottom:90px; }
+    .story.active { display:flex; }
+    .section { width:100%; max-width:520px; min-height:94dvh; padding:72px 22px 48px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; opacity:0; transform:translateY(26px); transition:opacity .65s ease,transform .65s ease; }
+    .section.in-view { opacity:1; transform:translateY(0); }
+    .hero-date { font-family:'Cormorant Garamond',serif; font-size:clamp(2.8rem,11vw,4.1rem); color:var(--gold); margin:0 0 8px; direction:ltr; }
+    .hero-greeting { font-family:'Aref Ruqaa',serif; font-size:clamp(1.7rem,6.2vw,2.3rem); margin:0 0 42px; }
+    .scroll-cue { margin-top:24px; display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--gold); font-family:'Aref Ruqaa',serif; font-size:1.55rem; }
+    .arrow-bounce { font-family:'Cairo',sans-serif; font-size:1.35rem; animation:bounceDown 1.6s infinite; }
+    @keyframes bounceDown { 0%,100%{transform:translateY(0);opacity:.65} 50%{transform:translateY(8px);opacity:1} }
+    .counter-title,.letter-heading,.constellation-title { font-family:'Aref Ruqaa',serif; font-size:2.25rem; margin:0 0 12px; }
+    .counter-sub,.constellation-hint { color:rgba(246,239,233,.78); margin:0 0 22px; }
+    .orbit-wrap { position:relative; width:310px; height:310px; display:flex; align-items:center; justify-content:center; margin:6px 0 20px; }
+    .orbit-ring,.orbit-arc { position:absolute; inset:28px; border-radius:50%; }
+    .orbit-ring { border:1px solid rgba(230,198,138,.25); }
+    .orbit-arc { border:2px solid transparent; border-top-color:var(--gold); animation:spinSlow 18s linear infinite; }
+    @keyframes spinSlow { to{transform:rotate(360deg)} }
+    .center-days { width:152px; height:152px; border-radius:50%; background:rgba(14,9,11,.92); border:1px solid rgba(230,198,138,.55); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; }
+    .center-days .num { font-size:2.55rem; font-weight:700; line-height:1.05; }
+    .center-days .lbl { font-size:.92rem; color:var(--gold); }
+    .sat { position:absolute; width:78px; height:78px; border-radius:50%; background:rgba(34,20,23,.9); border:1px solid var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:3; }
+    .sat.hours { top:68px; right:0; } .sat.secs { top:68px; left:0; } .sat.mins { bottom:6px; left:50%; transform:translateX(-50%); }
+    .sat .num { font-size:1.25rem; font-weight:700; } .sat .lbl { font-size:.75rem; color:rgba(246,239,233,.72); }
+    .elapsed-text { font-family:'Aref Ruqaa',serif; font-size:1.45rem; color:#f4e6d4; margin-top:8px; }
+    .letter-card { width:100%; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:28px 22px; backdrop-filter:blur(10px); }
+    .letter-card p { font-family:'Aref Ruqaa',serif; font-size:1.38rem; line-height:1.95; margin:0 0 14px; }
+    .letter-card p:last-child { margin-bottom:0; }
+    .heart-stage { position:relative; width:330px; height:310px; }
+    .heart-stage svg { width:100%; height:100%; overflow:visible; }
+    .star-node { cursor:pointer; }
+    .heart-reveal { margin-top:12px; min-height:64px; font-family:'Aref Ruqaa',serif; font-size:1.65rem; color:var(--gold); opacity:0; transform:translateY(10px); transition:.45s ease; }
+    .heart-reveal.shown { opacity:1; transform:translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="sky-bg"></div><div class="galaxy-swirl"></div><canvas id="fxCanvas"></canvas>
+
+  <section class="lock-screen" id="lockScreen">
+    <h1 class="lock-title">اكتب الرمز</h1><p class="lock-sub">اليوم اللي بدينا فيه</p>
+    <div class="pin-slots" id="pinSlots"><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div></div>
+    <div class="keypad" id="keypad">
+      <button class="key-btn" type="button" data-key="1">1</button><button class="key-btn" type="button" data-key="2">2</button><button class="key-btn" type="button" data-key="3">3</button>
+      <button class="key-btn" type="button" data-key="4">4</button><button class="key-btn" type="button" data-key="5">5</button><button class="key-btn" type="button" data-key="6">6</button>
+      <button class="key-btn" type="button" data-key="7">7</button><button class="key-btn" type="button" data-key="8">8</button><button class="key-btn" type="button" data-key="9">9</button>
+      <div class="key-empty"></div><button class="key-btn" type="button" data-key="0">0</button><button class="key-btn" type="button" data-key="back">⌫</button>
+    </div>
+  </section>
+
+  <main class="story" id="story">
+    <section class="section in-view"><div class="hero-date">2027 Jan 1</div><h2 class="hero-greeting">كل عام وأنت بخير يا نذير</h2><div class="scroll-cue"><span class="arrow-bounce">↓</span><span>بدايتنا</span></div></section>
+    <section class="section"><h2 class="counter-title">بدايتنا</h2><p class="counter-sub">سوا من 17-10-2008</p><div class="orbit-wrap"><div class="orbit-ring"></div><div class="orbit-arc"></div><div class="center-days"><span class="num" id="daysCount">0</span><span class="lbl">يوم</span></div><div class="sat hours"><span class="num" id="hoursCount">0</span><span class="lbl">ساعة</span></div><div class="sat secs"><span class="num" id="secsCount">0</span><span class="lbl">ثانية</span></div><div class="sat mins"><span class="num" id="minsCount">0</span><span class="lbl">دقيقة</span></div></div><div class="elapsed-text" id="elapsedText"></div></section>
+    <section class="section"><h2 class="letter-heading">رسالتي لك</h2><div class="letter-card"><p>إلى أخوي وسندي ورفيق دربي نذير، كل عام وأنت بخير وصحة وسعادة، ويا رب تكون سنة خير ونجاح وتوفيق عليك.</p><p>مهما كبرنا نظل لبعض على الحلوة والمرّة، وأنا محظوظ إنك أخوي وعضيدي في كل وقت.</p><p>الله يديمنا ولا يحرمني منك يا أعز الناس.</p></div></section>
+    <section class="section"><h2 class="constellation-title">تدري؟</h2><p class="constellation-hint" id="starHint">المس النجمة اللي تلمع</p><div class="heart-stage"><svg viewBox="0 0 320 300" id="heartSvg"><polygon id="heartFill" points="160,82 204,45 268,68 295,126 266,184 160,276 54,184 25,126 52,68 116,45" fill="rgba(217,122,140,0)"/><polyline id="heartLines" points="" fill="none" stroke="#e57d92" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><g id="starsGroup"></g></svg></div><div class="heart-reveal" id="heartReveal">الله يديم أخوّتك وسندك يا نذير</div></section>
+  </main>
+
+  <script>
+    const PASSCODE="17102008",START_DATE=new Date(2008,9,17,0,0,0);
+    let entered="",nextIndex=0,completed=false,sparks=[];
+    const slots=[...document.querySelectorAll(".pin-slot")],lockScreen=document.getElementById("lockScreen"),story=document.getElementById("story");
+
+    const renderPin=()=>slots.forEach((s,i)=>s.classList.toggle("filled",i<entered.length));
+    const unlock=()=>{
+      burstFireworks(7);
+      lockScreen.classList.add("hidden");
+      story.classList.add("active");
+      observeSections();
+    };
+
+    document.getElementById("keypad").addEventListener("pointerdown",e=>{
+      const btn=e.target.closest(".key-btn");
+      if(!btn)return;
+      e.preventDefault();
+      const k=btn.dataset.key;
+      btn.classList.add("pressed");
+      setTimeout(()=>btn.classList.remove("pressed"),110);
+      if(k==="back"){entered=entered.slice(0,-1);renderPin();return;}
+      if(entered.length<PASSCODE.length){entered+=k;renderPin();}
+      if(entered.length===PASSCODE.length){
+        if(entered===PASSCODE)setTimeout(unlock,120);
+        else{const ps=document.getElementById("pinSlots");ps.classList.add("shake");setTimeout(()=>{ps.classList.remove("shake");entered="";renderPin();},340);}
+      }
+    });
+
+    function updateCounter(){
+      const now=new Date(),diff=Math.max(0,now-START_DATE),t=Math.floor(diff/1000);
+      document.getElementById("daysCount").textContent=Math.floor(t/86400);
+      document.getElementById("hoursCount").textContent=Math.floor((t%86400)/3600);
+      document.getElementById("minsCount").textContent=Math.floor((t%3600)/60);
+      document.getElementById("secsCount").textContent=t%60;
+      let y=now.getFullYear()-START_DATE.getFullYear(),m=now.getMonth()-START_DATE.getMonth(),d=now.getDate()-START_DATE.getDate();
+      if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}
+      if(m<0){y--;m+=12;}
+      const p=[];if(y>0)p.push(`${y} ${y===1?"سنة":"سنوات"}`);if(m>0)p.push(`${m} ${m===1?"شهر":"شهور"}`);p.push(`${d} ${d===1?"يوم":"أيام"}`);
+      document.getElementById("elapsedText").textContent=p.join(" و ");
+    }
+    updateCounter();setInterval(updateCounter,1000);
+
+    function observeSections(){
+      const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in-view");}),{threshold:.16});
+      document.querySelectorAll(".section").forEach(s=>io.observe(s));
+    }
+
+    const heartPoints=[{x:160,y:82,word:"أنت"},{x:204,y:45,word:"سندي"},{x:268,y:68,word:"وعضيدي"},{x:295,y:126,word:"في"},{x:266,y:184,word:"عمري"},{x:160,y:276,word:"يا"},{x:54,y:184,word:"نذير"},{x:25,y:126,word:"ودايماً"},{x:52,y:68,word:"في"},{x:116,y:45,word:"ظهري"}];
+    const starsGroup=document.getElementById("starsGroup"),heartLines=document.getElementById("heartLines"),heartFill=document.getElementById("heartFill"),starHint=document.getElementById("starHint"),heartReveal=document.getElementById("heartReveal"),starEls=[];
+    const starPath=(cx,cy,ro,ri)=>{let d="";for(let i=0;i<8;i++){const r=i%2===0?ro:ri,a=i*Math.PI/4;d+=(i?"L":"M")+(cx+Math.cos(a)*r).toFixed(1)+","+(cy+Math.sin(a)*r).toFixed(1);}return d+" Z";};
+    heartPoints.forEach((pt,i)=>{
+      const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.classList.add("star-node");
+      const hit=document.createElementNS("http://www.w3.org/2000/svg","circle");hit.setAttribute("cx",pt.x);hit.setAttribute("cy",pt.y);hit.setAttribute("r",22);hit.setAttribute("fill","transparent");
+      const star=document.createElementNS("http://www.w3.org/2000/svg","path");star.setAttribute("d",starPath(pt.x,pt.y,13,4));star.setAttribute("fill",i===0?"#fff":"#e6c68a");star.setAttribute("opacity",i===0?"1":".78");
+      g.append(hit,star);
+      g.addEventListener("pointerdown",e=>{
+        e.preventDefault();
+        if(!completed){
+          if(i!==nextIndex)return;nextIndex++;
+          const dr=heartPoints.slice(0,nextIndex).map(p=>`${p.x},${p.y}`);
+          if(nextIndex===heartPoints.length){dr.push(`${heartPoints[0].x},${heartPoints[0].y}`);completed=true;heartFill.setAttribute("fill","rgba(217,122,140,.24)");starHint.textContent="المس أي نجمة وترجع لك كلمتها";heartReveal.classList.add("shown");burstFireworks(6);}
+          else{starEls[nextIndex].setAttribute("fill","#fff");starEls[nextIndex].setAttribute("opacity","1");}
+          heartLines.setAttribute("points",dr.join(" "));star.setAttribute("fill","#f7c4cf");
+        }else{starHint.textContent=`نجمة "${pt.word}"`;heartReveal.textContent=`${pt.word} — الله يديم أخوّتك وسندك يا نذير`;heartReveal.classList.add("shown");}
+      });
+      starEls.push(star);starsGroup.appendChild(g);
+    });
+
+    const canvas=document.getElementById("fxCanvas"),ctx=canvas.getContext("2d");
+    const resizeCanvas=()=>{canvas.width=innerWidth;canvas.height=innerHeight;};resizeCanvas();addEventListener("resize",resizeCanvas);
+    function burstFireworks(c=2){const cols=["#e6c68a","#f5deb3","#e57d92","#fff3d6"];for(let b=0;b<c;b++){const cx=Math.random()*canvas.width*.8+canvas.width*.1,cy=Math.random()*canvas.height*.45+canvas.height*.1,col=cols[b%cols.length];for(let i=0;i<32;i++){const a=Math.PI*2*i/32,sp=Math.random()*2.9+1.2;sparks.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,alpha:1,color:col});}}}
+    setInterval(()=>{if(story.classList.contains("active"))burstFireworks(1);},2200);
+    (function loopFx(){ctx.clearRect(0,0,canvas.width,canvas.height);sparks=sparks.filter(p=>p.alpha>.02);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.alpha*=.965;ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;requestAnimationFrame(loopFx);})();
+  </script>
+</body>
+</html>
